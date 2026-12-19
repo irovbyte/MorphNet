@@ -1,0 +1,17 @@
+<Project>
+  <PropertyGroup>
+    <!-- Автоматическое определение имени решения из корневого *.slnx -->
+    <_SlnxFiles>$([System.String]::Join(';', $([System.IO.Directory]::GetFiles('$(MSBuildThisFileDirectory)', '*.slnx'))))</_SlnxFiles>
+    <_FirstSlnx Condition="'$(_SlnxFiles)' != ''">$(_SlnxFiles.Split(';')[0])</_FirstSlnx>
+    <SolutionTitle Condition="'$(_FirstSlnx)' != ''">$([System.IO.Path]::GetFileNameWithoutExtension('$(_FirstSlnx)'))</SolutionTitle>
+
+    <!-- Версия и метаданные сборки (лицензия задаётся явно в version.props или .csproj проекта) -->
+    <VersionPrefix>1.0.0</VersionPrefix>
+    <VersionSuffix Condition="'$(GITHUB_RUN_NUMBER)' != ''">ci.$(GITHUB_RUN_NUMBER)</VersionSuffix>
+    <Authors>$(SolutionTitle)</Authors>
+    <Company>OctoCore</Company>
+    <Product>$(MSBuildProjectName)</Product>
+    <Copyright>Copyright (c) $([System.DateTime]::UtcNow.Year) $(Company)</Copyright>
+    <RepositoryType>git</RepositoryType>
+  </PropertyGroup>
+</Project>

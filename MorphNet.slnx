@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MorphNet.Client/MorphNet.Client.csproj" />
+    <Project Path="src/MorphNet.Core/MorphNet.Core.csproj" />
+    <Project Path="src/MorphNet.Server/MorphNet.Server.csproj" />
+  </Folder>
+  <Folder Name="/test/">
+    <Project Path="test/MorphNet.Tests/MorphNet.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,12 @@
+<Project>
+  <PropertyGroup>
+    <!-- Единый переключатель версии .NET для всех проектов решения -->
+    <NetMajorVersion>11.0</NetMajorVersion>
+
+    <NetCoreTfm>net$(NetMajorVersion)</NetCoreTfm>
+    <NetWindowsTfm>net$(NetMajorVersion)-windows</NetWindowsTfm>
+    <NetAndroidTfm>net$(NetMajorVersion)-android</NetAndroidTfm>
+    <NetIosTfm>net$(NetMajorVersion)-ios</NetIosTfm>
+    <NetMacCatalystTfm>net$(NetMajorVersion)-maccatalyst</NetMacCatalystTfm>
+  </PropertyGroup>
+</Project>

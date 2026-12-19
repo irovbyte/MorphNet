@@ -1,0 +1,69 @@
+<Project>
+  <Import Project="$(MSBuildThisFileDirectory)sdk.props" Condition="Exists('$(MSBuildThisFileDirectory)sdk.props')" />
+  <Import Project="$(MSBuildThisFileDirectory)version.props" Condition="Exists('$(MSBuildThisFileDirectory)version.props')" />
+  <Import Project="$(MSBuildThisFileDirectory)Directory.Build.props.local" Condition="Exists('$(MSBuildThisFileDirectory)Directory.Build.props.local')" />
+
+  <!-- Чистая и переносимая структура артефактов сборки (без зависимости от родительских папок) -->
+  <PropertyGroup>
+    <UseArtifactsOutput Condition="'$(UseArtifactsOutput)' == ''">true</UseArtifactsOutput>
+    <ArtifactsPath Condition="'$(ArtifactsPath)' == '' and '$(BUILD_CACHE_PATH)' != ''">$(BUILD_CACHE_PATH)/$([System.IO.Path]::GetFileName('$(MSBuildThisFileDirectory.TrimEnd(&quot;\/&quot;))'))</ArtifactsPath>
+    <ArtifactsPath Condition="'$(ArtifactsPath)' == ''">$(MSBuildThisFileDirectory)artifacts</ArtifactsPath>
+  </PropertyGroup>
+
+  <!-- Базовые настройки компилятора и анализаторов C# / .NET 11 -->
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>preview</LangVersion>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <AnalysisMode>Recommended</AnalysisMode>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <Features>strict;runtime-async=on</Features>
+    <Deterministic>true</Deterministic>
+    <AccelerateBuildsInVisualStudio>true</AccelerateBuildsInVisualStudio>
+    <ProduceReferenceAssembly>true</ProduceReferenceAssembly>
+
+    <!-- Аудит безопасности цепочки поставок NuGet и детерминированные lock-файлы -->
+    <NuGetAudit>true</NuGetAudit>
+    <NuGetAuditMode>all</NuGetAuditMode>
+    <NuGetAuditLevel>high</NuGetAuditLevel>
+    <RestorePackagesWithLockFile Condition="'$(RestorePackagesWithLockFile)' == ''">true</RestorePackagesWithLockFile>
+
+    <!-- Автоматический символ проекта для единого корневого GlobalUsings.cs (#if MYPROJECT_CORE) -->
+    <DefineConstants>$(DefineConstants);$(MSBuildProjectName.Replace('.', '_').Replace('-', '_').Replace(' ', '_').ToUpperInvariant())</DefineConstants>
+
+    <NoWarn>$(NoWarn);SYSLIB5007;IDE0058</NoWarn>
+  </PropertyGroup>
+
+  <!-- Воспроизводимые сборки в CI (GitHub Actions и другие CI-системы) -->
+  <PropertyGroup Condition="'$(CI)' == 'true' or '$(GITHUB_ACTIONS)' == 'true'">
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+    <RestoreLockedMode Condition="'$(RestorePackagesWithLockFile)' == 'true'">true</RestoreLockedMode>
+  </PropertyGroup>
+
+  <!-- Строгий анализ Native AOT и Trimming при их включении в проекте -->
+  <PropertyGroup Condition="'$(PublishAot)' == 'true' or '$(PublishTrimmed)' == 'true'">
+    <IsTrimmable>true</IsTrimmable>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+    <EnableSingleFileAnalyzer>true</EnableSingleFileAnalyzer>
+    <EnableAotAnalyzer Condition="'$(PublishAot)' == 'true'">true</EnableAotAnalyzer>
+    <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
+  </PropertyGroup>
+
+  <!-- Проекты тестов и бенчмарков: автоматическое отключение лишнего библиотечного шума -->
+  <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('.Tests')) or $(MSBuildProjectName.EndsWith('.Benchmarks'))">
+    <IsPackable>false</IsPackable>
+    <NoWarn>$(NoWarn);CA2007;CA1707;CS1591</NoWarn>
+  </PropertyGroup>
+
+  <!-- Единый корневой файл GlobalUsings.cs -->
+  <ItemGroup Condition="Exists('$(MSBuildThisFileDirectory)GlobalUsings.cs')">
+    <Compile Include="$(MSBuildThisFileDirectory)GlobalUsings.cs" Link="GlobalUsings.cs" />
+  </ItemGroup>
+
+  <!-- Запрет опасных API на этапе компиляции (BannedSymbols.txt) -->
+  <ItemGroup Condition="Exists('$(MSBuildThisFileDirectory)BannedSymbols.txt')">
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt" Link="BannedSymbols.txt" />
+    <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" PrivateAssets="all" />
+  </ItemGroup>
+</Project>
